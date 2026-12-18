@@ -1,4 +1,5 @@
-# Palm Mind AI – Document Chatbot
+C:\rag-test>type .env.example
+# Palm Mind AI ΓÇô Document Chatbot
 
 An AI-powered document chatbot built with **FastAPI, Retrieval-Augmented Generation (RAG), Qdrant, Redis, SQLite, and Ollama**.
 
@@ -13,7 +14,7 @@ The application allows users to upload PDF and TXT documents, ask questions base
   - Fixed-size chunking
   - Sentence-based chunking
 - Generate vector embeddings using Sentence Transformers.
-- Store document vectors in Qdrant.
+- Store document vectors and associated payloads in Qdrant.
 - Store document metadata in SQLite.
 
 ### 2. Conversational RAG
@@ -31,14 +32,13 @@ The application allows users to upload PDF and TXT documents, ask questions base
 - Validate booking information.
 - Store confirmed bookings in SQLite.
 - Retrieve saved bookings through an API.
-- Support booking cancellation.
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
 | Backend | FastAPI |
-| Programming Language | Python |
+| Programming Language | Python 3.10+ |
 | LLM | Ollama (Llama 3.2 1B) |
 | LLM Client | OpenAI-compatible Python SDK |
 | Embedding Model | sentence-transformers/all-MiniLM-L6-v2 |
@@ -46,44 +46,45 @@ The application allows users to upload PDF and TXT documents, ask questions base
 | Conversational Memory | Redis / Memurai |
 | Metadata Database | SQLite |
 | ORM | SQLAlchemy |
+| Configuration | Pydantic Settings |
 | Testing Framework | Pytest |
 
 ## Project Structure
 
 ```text
 rag-backend/
-│
-├── app/
-│   ├── api/
-│   │   ├── chat.py
-│   │   ├── documents.py
-│   │   └── ingestion.py
-│   │
-│   ├── db/
-│   │   ├── database.py
-│   │   └── models.py
-│   │
-│   ├── services/
-│   │   ├── booking.py
-│   │   ├── chat.py
-│   │   ├── chunking.py
-│   │   ├── embeddings.py
-│   │   ├── extraction.py
-│   │   ├── ingestion.py
-│   │   ├── llm.py
-│   │   ├── memory.py
-│   │   ├── rag.py
-│   │   └── vector_store.py
-│   │
-│   ├── config.py
-│   ├── main.py
-│   └── schemas.py
-│
-├── tests/
-├── .env.example
-├── .gitignore
-├── requirements.txt
-└── README.md
+Γöé
+Γö£ΓöÇΓöÇ app/
+Γöé   Γö£ΓöÇΓöÇ api/
+Γöé   Γöé   Γö£ΓöÇΓöÇ chat.py
+Γöé   Γöé   Γö£ΓöÇΓöÇ documents.py
+Γöé   Γöé   ΓööΓöÇΓöÇ ingestion.py
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ db/
+Γöé   Γöé   Γö£ΓöÇΓöÇ database.py
+Γöé   Γöé   ΓööΓöÇΓöÇ models.py
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ services/
+Γöé   Γöé   Γö£ΓöÇΓöÇ booking.py
+Γöé   Γöé   Γö£ΓöÇΓöÇ chat.py
+Γöé   Γöé   Γö£ΓöÇΓöÇ chunking.py
+Γöé   Γöé   Γö£ΓöÇΓöÇ embeddings.py
+Γöé   Γöé   Γö£ΓöÇΓöÇ extraction.py
+Γöé   Γöé   Γö£ΓöÇΓöÇ ingestion.py
+Γöé   Γöé   Γö£ΓöÇΓöÇ llm.py
+Γöé   Γöé   Γö£ΓöÇΓöÇ memory.py
+Γöé   Γöé   Γö£ΓöÇΓöÇ rag.py
+Γöé   Γöé   ΓööΓöÇΓöÇ vector_store.py
+Γöé   Γöé
+Γöé   Γö£ΓöÇΓöÇ config.py
+Γöé   Γö£ΓöÇΓöÇ main.py
+Γöé   ΓööΓöÇΓöÇ schemas.py
+Γöé
+Γö£ΓöÇΓöÇ tests/
+Γö£ΓöÇΓöÇ .env.example
+Γö£ΓöÇΓöÇ .gitignore
+Γö£ΓöÇΓöÇ requirements.txt
+ΓööΓöÇΓöÇ README.md
 ```
 
 ## Installation and Setup
@@ -91,9 +92,9 @@ rag-backend/
 ### Prerequisites
 
 - Python 3.10 or later
+- Git
 - Ollama
 - Redis-compatible server (Redis or Memurai)
-- Git
 
 ### 1. Clone the repository
 
@@ -119,17 +120,15 @@ python -m pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Copy the example environment file:
+Create a local environment file from the example:
 
 ```cmd
 copy .env.example .env
 ```
 
-Review the `.env` file and configure the required settings.
+Review `.env` and update settings if necessary.
 
 The default configuration uses local Ollama and does not require a paid OpenAI API key.
-
-**Important:** Never upload your actual `.env` file or API credentials to GitHub.
 
 ### 5. Set up Ollama
 
@@ -158,6 +157,33 @@ python -m uvicorn app.main:app --reload
 The API will be available at:
 
 `http://127.0.0.1:8000`
+
+## Environment Configuration
+
+The application reads its configuration from `.env` using Pydantic Settings.
+
+| Variable | Description | Default Value |
+|---|---|---|
+| `LLM_BASE_URL` | Base URL for the LLM API | `http://localhost:11434/v1` |
+| `LLM_MODEL` | Language model used for responses | `llama3.2:1b` |
+| `LLM_API_KEY` | API key or compatible-server credential | `ollama` |
+| `EMBEDDING_MODEL` | Local embedding model | `sentence-transformers/all-MiniLM-L6-v2` |
+| `QDRANT_URL` | Qdrant server URL; empty uses local storage | Empty |
+| `QDRANT_API_KEY` | Qdrant server authentication key | Empty |
+| `QDRANT_PATH` | Local Qdrant storage directory | `./qdrant_data` |
+| `QDRANT_COLLECTION` | Qdrant collection name | `documents` |
+| `REDIS_URL` | Redis connection URL | `redis://localhost:6379/0` |
+| `DATABASE_URL` | SQLAlchemy database connection URL | `sqlite:///./app.db` |
+
+The default configuration is designed for local development:
+
+- Ollama runs the language model locally.
+- Sentence Transformers generates embeddings locally.
+- Qdrant uses local persistent storage when no server URL is configured.
+- Redis stores conversational history and temporary booking state.
+- SQLite stores document metadata and confirmed interview bookings.
+
+**Security:** Never commit your actual `.env` file or credentials to GitHub.
 
 ## API Documentation
 
@@ -192,11 +218,9 @@ To test document ingestion:
 2. Open `http://127.0.0.1:8000/docs`.
 3. Expand `POST /api/v1/documents`.
 4. Select **Try it out**.
-5. Upload a PDF or TXT document.
-6. Select the desired chunking strategy.
+5. Upload a PDF or TXT file.
+6. Select the chunking strategy and other parameters.
 7. Submit the request.
-
-The application extracts document text, creates chunks, generates embeddings, and stores the vectors and metadata.
 
 ### Conversational Chat
 
@@ -209,13 +233,13 @@ Example request:
 }
 ```
 
-The response includes the conversation ID, generated answer, intent, and source documents.
+The response provides the generated answer, conversation information, intent, and source documents according to the API response schema.
 
 Use the same conversation ID for subsequent messages to maintain conversational context.
 
 ### Interview Booking
 
-Users can provide their booking details through conversation.
+Users can provide their booking details conversationally.
 
 The assistant collects missing information, validates the details, and stores confirmed bookings in SQLite.
 
@@ -225,34 +249,41 @@ Saved bookings can be retrieved through:
 
 ## Data Storage
 
-- **Qdrant:** Stores document embeddings and associated payloads.
-- **Redis:** Stores conversational history and temporary booking state.
-- **SQLite:** Stores document metadata and confirmed interview bookings.
+| Storage | Purpose |
+|---|---|
+| Qdrant | Document embeddings and associated payloads |
+| Redis | Conversation history and temporary booking state |
+| SQLite | Document metadata and confirmed bookings |
 
 ## Running Tests
 
 Run the automated test suite from the project root:
+
 ## Running Tests
 
 ```cmd
 python -m pytest -v
 ```
 
-The suite has 15 tests:
+The suite has 15 tests, all passing:
 
 - **Schemas:** valid and empty chat requests, chat responses, valid bookings, and invalid emails.
-- **Chunking:** both strategies respect the chunk size.
+- **Chunking:** the supported chunking strategies.
 - **Booking logic**, with the LLM replaced by a fake so no Ollama is needed: an invented name is rejected, past dates are rejected, invalid times are rejected, a bare reply is accepted as a name when the bot asked for one, a booking request is not saved as a name, and fields are requested in order.
+
+The upload and chat endpoints are not covered by automated tests, because they need Ollama and Redis running.
 
 ## Notes
 
 - The default LLM runs locally through Ollama.
 - The embedding model runs locally through Sentence Transformers.
-- Qdrant uses local persistent storage by default.
-- Redis stores conversation history with a configured expiration period.
+- Qdrant supports local persistent storage or a configured server.
+- Redis manages conversational history with a configured expiration period.
 - Runtime databases, uploaded files, and environment secrets should not be committed to GitHub.
-- The application is designed to run locally without requiring a paid OpenAI API key.
+- A paid OpenAI API key is not required with the default local Ollama configuration.
 
 ## Author
 
 Developed as part of the Palm Mind AI technical hiring assignment.
+
+C:\rag-test>
