@@ -232,21 +232,17 @@ Saved bookings can be retrieved through:
 ## Running Tests
 
 Run the automated test suite from the project root:
+## Running Tests
 
 ```cmd
 python -m pytest -v
 ```
 
-The current test suite includes checks for:
+The suite has 15 tests:
 
-- Valid chat request schemas.
-- Empty chat request field validation.
-- Chat response schemas.
-- Valid booking request schemas.
-- Invalid booking email validation.
-- Supported chunking strategies.
-
-The current test suite contains 7 passing tests.
+- **Schemas:** valid and empty chat requests, chat responses, valid bookings, and invalid emails.
+- **Chunking:** both strategies respect the chunk size.
+- **Booking logic**, with the LLM replaced by a fake so no Ollama is needed: an invented name is rejected, past dates are rejected, invalid times are rejected, a bare reply is accepted as a name when the bot asked for one, a booking request is not saved as a name, and fields are requested in order.
 
 ## Notes
 
