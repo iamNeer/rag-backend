@@ -1,0 +1,3 @@
+Palm Mind AI is an artificial intelligence company.
+This document is created to test our document extraction service.
+Our project uses FastAPI and Retrieval-Augmented Generation.

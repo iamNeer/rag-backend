@@ -1,0 +1,46 @@
+# Environment variables and secrets
+.env
+.env.*
+
+!.env.example
+
+# Python virtual environments
+neer/
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Pytest and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Qdrant local storage
+qdrant_data/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+
+# Large report
+project_report.txt
+
+# Uploaded runtime files
+uploads/
