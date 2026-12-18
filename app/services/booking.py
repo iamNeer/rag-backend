@@ -93,16 +93,25 @@ def update_state(state: dict[str, Any], message: str) -> dict[str, Any]:
             pass
 
     # Name: regex first, then a bare reply to "what is your name?", then the LLM.
+        # Name extraction
     if "name" not in updated:
         name = _name_from_regex(message)
-        if name is None and next_missing(updated) == "name" and not wants_booking(message):
-            if BARE_NAME_RE.fullmatch(message.strip()):
-                name = message.strip()
+
+        if name is None and next_missing(updated) == "name":
+            if not wants_booking(message) and "@" not in message:
+                if BARE_NAME_RE.fullmatch(message.strip()):
+                    name = message.strip()
+
         if name is None:
             candidate = extracted.get("name")
-            # Only trust the model if the name really appears in the user's message.
-            if isinstance(candidate, str) and candidate.strip().lower() in message.lower():
+            if (
+                isinstance(candidate, str)
+                and "@" not in candidate
+                and BARE_NAME_RE.fullmatch(candidate.strip())
+                and candidate.strip().lower() in message.lower()
+            ):
                 name = candidate.strip()
+
         if name:
             updated["name"] = name
 

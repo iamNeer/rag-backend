@@ -44,3 +44,6 @@ project_report.txt
 
 # Uploaded runtime files
 uploads/
+
+# Local testing frontend
+streamlit-ui/
