@@ -9,7 +9,7 @@ The application allows users to upload PDF and TXT documents, ask questions base
 ### 1. Document Ingestion
 - Upload PDF and TXT documents.
 - Extract text from uploaded documents.
-- Support two chunking strategies:
+- Support two selectable chunking strategies:
   - Fixed-size chunking
   - Sentence-based chunking
 - Generate vector embeddings using Sentence Transformers.
@@ -28,9 +28,10 @@ The application allows users to upload PDF and TXT documents, ask questions base
   - Email address
   - Booking date
   - Booking time
-- Validate email format.
+- Validate booking information.
 - Store confirmed bookings in SQLite.
 - Retrieve saved bookings through an API.
+- Support booking cancellation.
 
 ## Technology Stack
 
@@ -92,6 +93,7 @@ rag-backend/
 - Python 3.10 or later
 - Ollama
 - Redis-compatible server (Redis or Memurai)
+- Git
 
 ### 1. Clone the repository
 
@@ -102,14 +104,16 @@ cd rag-backend
 
 ### 2. Create and activate a virtual environment
 
-```bash
+For Windows:
+
+```cmd
 python -m venv neer
 neer\Scripts\activate
 ```
 
 ### 3. Install dependencies
 
-```bash
+```cmd
 python -m pip install -r requirements.txt
 ```
 
@@ -121,13 +125,17 @@ Copy the example environment file:
 copy .env.example .env
 ```
 
+Review the `.env` file and configure the required settings.
+
 The default configuration uses local Ollama and does not require a paid OpenAI API key.
+
+**Important:** Never upload your actual `.env` file or API credentials to GitHub.
 
 ### 5. Set up Ollama
 
-Install Ollama, then download the model:
+Install Ollama and download the model:
 
-```bash
+```cmd
 ollama pull llama3.2:1b
 ```
 
@@ -141,7 +149,9 @@ For Windows users, Memurai can be used as a Redis-compatible alternative.
 
 ### 7. Run the application
 
-```bash
+From the project root:
+
+```cmd
 python -m uvicorn app.main:app --reload
 ```
 
@@ -151,7 +161,7 @@ The API will be available at:
 
 ## API Documentation
 
-FastAPI Swagger documentation:
+FastAPI provides interactive API documentation through Swagger UI:
 
 `http://127.0.0.1:8000/docs`
 
@@ -167,12 +177,26 @@ FastAPI Swagger documentation:
 
 ### Document Ingestion
 
-Send a multipart/form-data request containing:
+The document ingestion endpoint accepts a multipart/form-data request containing:
 
-- `file`: PDF or TXT document
-- `strategy`: `fixed` or `sentence`
-- `chunk_size`: Chunk size
-- `chunk_overlap`: Chunk overlap
+| Parameter | Description |
+|---|---|
+| `file` | PDF or TXT document |
+| `strategy` | Chunking strategy: `fixed` or `sentence` |
+| `chunk_size` | Chunk size |
+| `chunk_overlap` | Chunk overlap |
+
+To test document ingestion:
+
+1. Start the FastAPI application.
+2. Open `http://127.0.0.1:8000/docs`.
+3. Expand `POST /api/v1/documents`.
+4. Select **Try it out**.
+5. Upload a PDF or TXT document.
+6. Select the desired chunking strategy.
+7. Submit the request.
+
+The application extracts document text, creates chunks, generates embeddings, and stores the vectors and metadata.
 
 ### Conversational Chat
 
@@ -187,18 +211,51 @@ Example request:
 
 The response includes the conversation ID, generated answer, intent, and source documents.
 
+Use the same conversation ID for subsequent messages to maintain conversational context.
+
+### Interview Booking
+
+Users can provide their booking details through conversation.
+
+The assistant collects missing information, validates the details, and stores confirmed bookings in SQLite.
+
+Saved bookings can be retrieved through:
+
+`GET /api/v1/bookings`
+
 ## Data Storage
 
 - **Qdrant:** Stores document embeddings and associated payloads.
 - **Redis:** Stores conversational history and temporary booking state.
 - **SQLite:** Stores document metadata and confirmed interview bookings.
 
+## Running Tests
+
+Run the automated test suite from the project root:
+
+```cmd
+python -m pytest -v
+```
+
+The current test suite includes checks for:
+
+- Valid chat request schemas.
+- Empty chat request field validation.
+- Chat response schemas.
+- Valid booking request schemas.
+- Invalid booking email validation.
+- Supported chunking strategies.
+
+The current test suite contains 7 passing tests.
+
 ## Notes
 
 - The default LLM runs locally through Ollama.
 - The embedding model runs locally through Sentence Transformers.
 - Qdrant uses local persistent storage by default.
+- Redis stores conversation history with a configured expiration period.
 - Runtime databases, uploaded files, and environment secrets should not be committed to GitHub.
+- The application is designed to run locally without requiring a paid OpenAI API key.
 
 ## Author
 
